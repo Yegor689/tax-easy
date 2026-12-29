@@ -1,8 +1,14 @@
 # TaxEasy
 
+[![Tests](https://github.com/Yegor689/tax-easy/actions/workflows/tests.yml/badge.svg)](https://github.com/Yegor689/tax-easy/actions/workflows/tests.yml)
+
 Desktop app that estimates your year-end federal tax balance due — how much you'd still owe the IRS (or get back) based on income, stock sale gains, deductions, and payments you've already made.
 
-Cross-platform via wxPython; developed on macOS, targets Ubuntu.
+Built with Python and wxPython. Developed on macOS, targets Ubuntu.
+
+![TaxEasy with made-up numbers: the form on the left, and the step-by-step calculation on the right](docs/calculation-detail.png)
+
+*The numbers in the screenshots are made up.*
 
 > **Not tax advice.** This is an estimate for planning purposes, built from published IRS figures. It deliberately models only part of the tax code (see [Scope](#scope)) and makes simplifying assumptions. Don't file from it — check with a tax professional or the IRS.
 
@@ -15,6 +21,8 @@ Cross-platform via wxPython; developed on macOS, targets Ubuntu.
 - **Charts** — a stacked bar showing where your income goes (deduction / tax / take-home), and a comparison of ordinary-income tax vs. long-term capital gains tax when you have stock sales.
 - **Per-year, per-status persistence** — your inputs are saved locally and reloaded when you come back, kept separate for each tax year *and* filing status so switching between them doesn't overwrite anything.
 - **Numeric-only inputs** — money fields reject non-numeric keystrokes and sanitize pasted text.
+
+![The Summary tab: an estimated refund of $630 and how it was worked out](docs/summary.png)
 
 ## Setup
 
@@ -41,7 +49,7 @@ Or, with the venv activated: `python -m tax_easy` — or, once installed: `tax-e
 pytest tax_easy/tests/
 ```
 
-Covers the calculation engine (verified against hand-computed IRS examples for each bundled year and filing status), rules loading and caching, and input persistence.
+The tests don't need wxPython or a display, and run in GitHub Actions on every push. They cover the calculation engine (verified against hand-computed IRS examples for each bundled year and filing status), rules loading and caching, and input persistence.
 
 ## Architecture
 
@@ -78,3 +86,9 @@ Cached rules and your entered data are stored per the OS standard (via `platform
 Covers core individual federal tax: ordinary income brackets, standard vs. itemized deduction (mortgage interest, property tax, other SALT with its cap/phasedown, plus arbitrary other categories), short- and long-term capital gains (correctly stacked), and withholding/estimated payments already made.
 
 **Not modeled:** AMT, NIIT, self-employment tax, credits, state/local income tax, and filing statuses other than Single and Married Filing Jointly. If any of those apply to you, your actual balance will differ.
+
+**Known issue:** on a Mac in light mode, headings and amounts are hard to read, because the cards are always dark. Use dark mode for now.
+
+## How it was made
+
+TaxEasy is Yegor's project, developed with Claude Code as an AI coding assistant. The commits it helped write name it as co-author.
