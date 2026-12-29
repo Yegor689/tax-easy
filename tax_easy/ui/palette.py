@@ -13,12 +13,12 @@ def _shift(colour: RGB, amount: int) -> RGB:
     return tuple(min(255, max(0, part + amount)) for part in colour)
 
 
-def background(reported: RGB, dark: bool) -> RGB:
-    """The background to work from: the one the window reports, unless it
-    contradicts the system's mode. On macOS 15, wx reports black for ordinary
-    panels even in light mode, which once gave black cards with black text."""
-    reported_is_dark = sum(reported) / 3 < 128
-    if reported_is_dark == dark:
+def background(reported: RGB | None, dark: bool) -> RGB:
+    """The background to work from: the one the window reports, unless there is
+    none (it is transparent) or it contradicts the system's mode. On macOS 15,
+    wx reports transparent black for ordinary panels even in light mode, which
+    once gave black cards with black text."""
+    if reported is not None and (sum(reported) / 3 < 128) == dark:
         return reported
     return DARK_BACKGROUND if dark else LIGHT_BACKGROUND
 

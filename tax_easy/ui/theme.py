@@ -13,7 +13,9 @@ def is_dark() -> bool:
 
 
 def background(window: wx.Window) -> wx.Colour:
-    return wx.Colour(*palette.background(window.GetBackgroundColour().Get(False), is_dark()))
+    red, green, blue, alpha = window.GetBackgroundColour().Get(True)
+    reported = (red, green, blue) if alpha else None
+    return wx.Colour(*palette.background(reported, is_dark()))
 
 
 def card_colours(parent: wx.Window) -> tuple[wx.Colour, wx.Colour]:

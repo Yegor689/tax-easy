@@ -21,8 +21,9 @@ def contrast(a, b) -> float:
     return (high + 0.05) / (low + 0.05)
 
 
-# (reported background, dark mode). Black in light mode is what wx reports on macOS 15.
+# (reported background, dark mode). None is a transparent one, as on macOS 15.
 CASES = [
+    (None, False), (None, True),
     (BLACK, False), ((231, 231, 231), False), (WHITE, False),
     (BLACK, True), ((38, 38, 38), True), (WHITE, True),
 ]

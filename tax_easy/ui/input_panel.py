@@ -525,7 +525,7 @@ class InputPanel(scrolled.ScrolledPanel):
         self.FitInside()
 
     def apply_theme(self):
-        self.SetBackgroundColour(theme.background(self.GetParent()))
+        self.SetBackgroundColour(self.GetParent().GetBackgroundColour())
 
     # Wrap width chosen to fit within the splitter's minimum pane size
     # (see MainFrame.SetMinimumPaneSize) minus the Card's own padding
