@@ -67,6 +67,8 @@ tax_easy/
 │   ├── paths.py         # OS-standard locations via platformdirs
 │   └── persistence.py   # Save/load inputs per (year, filing status)
 └── ui/              # wxPython widgets
+    ├── palette.py          # Light and dark mode colours, testable without a display
+    ├── theme.py            # Applies them, also when the system switches modes
     ├── main_frame.py        # Window, year/status selectors, wiring
     ├── input_panel.py       # The form
     ├── results_panel.py     # Summary + breakdown
@@ -86,8 +88,6 @@ Cached rules and your entered data are stored per the OS standard (via `platform
 Covers core individual federal tax: ordinary income brackets, standard vs. itemized deduction (mortgage interest, property tax, other SALT with its cap/phasedown, plus arbitrary other categories), short- and long-term capital gains (correctly stacked), and withholding/estimated payments already made.
 
 **Not modeled:** AMT, NIIT, self-employment tax, credits, state/local income tax, and filing statuses other than Single and Married Filing Jointly. If any of those apply to you, your actual balance will differ.
-
-**Known issue:** on a Mac in light mode, headings and amounts are hard to read, because the cards are always dark. Use dark mode for now.
 
 ## How it was made
 

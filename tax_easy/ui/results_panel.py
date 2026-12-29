@@ -5,32 +5,11 @@ from __future__ import annotations
 import wx
 
 from tax_easy.engine.models import CalculationResult
+from tax_easy.ui import theme
 
 OWED_COLOUR = wx.Colour(198, 40, 40)
 REFUND_COLOUR = wx.Colour(46, 125, 50)
 NEUTRAL_COLOUR = wx.Colour(140, 140, 140)
-
-
-def _card_colours(window: wx.Window) -> tuple[wx.Colour, wx.Colour]:
-    """Card fill/border colours, adapted to light vs dark mode by nudging
-    away from the window's own background rather than using fixed values."""
-    base = window.GetBackgroundColour()
-    is_dark = base.GetLuminance() < 0.5
-    if is_dark:
-        fill = wx.Colour(
-            min(255, base.Red() + 14), min(255, base.Green() + 14), min(255, base.Blue() + 14)
-        )
-        border = wx.Colour(
-            min(255, base.Red() + 46), min(255, base.Green() + 46), min(255, base.Blue() + 46)
-        )
-    else:
-        fill = wx.Colour(
-            max(0, base.Red() - 6), max(0, base.Green() - 6), max(0, base.Blue() - 6)
-        )
-        border = wx.Colour(
-            max(0, base.Red() - 32), max(0, base.Green() - 32), max(0, base.Blue() - 32)
-        )
-    return fill, border
 
 
 class _BorderedPanel(wx.Panel):
@@ -40,10 +19,12 @@ class _BorderedPanel(wx.Panel):
 
     def __init__(self, parent):
         super().__init__(parent)
-        fill, border = _card_colours(parent)
-        self.SetBackgroundColour(fill)
-        self._border_colour = border
+        self.apply_theme()
         self.Bind(wx.EVT_PAINT, self._on_paint)
+
+    def apply_theme(self):
+        fill, self._border_colour = theme.card_colours(self.GetParent())
+        self.SetBackgroundColour(fill)
 
     def _on_paint(self, evt):
         dc = wx.PaintDC(self)
@@ -64,7 +45,7 @@ class ResultsPanel(wx.Panel):
         kind_font = self.balance_kind_label.GetFont()
         kind_font.SetPointSize(kind_font.GetPointSize() - 1)
         self.balance_kind_label.SetFont(kind_font)
-        self.balance_kind_label.SetForegroundColour(wx.Colour(140, 140, 140))
+        theme.mute(self.balance_kind_label)
 
         self.balance_amount_label = wx.StaticText(self.balance_card, label="—")
         amount_font = self.balance_amount_label.GetFont()
@@ -104,7 +85,7 @@ class ResultsPanel(wx.Panel):
             self,
             label="See the “Calculation Detail” tab for a full step-by-step breakdown of this result.",
         )
-        hint.SetForegroundColour(wx.Colour(140, 140, 140))
+        theme.mute(hint)
         outer.Add(hint, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 16)
 
         scope_card = _BorderedPanel(self)
@@ -131,7 +112,7 @@ class ResultsPanel(wx.Panel):
                 "these apply to you, your actual balance will differ from this estimate."
             ),
         )
-        scope_text.SetForegroundColour(wx.Colour(150, 150, 150))
+        theme.mute(scope_text)
         scope_text.Wrap(460)
         scope_sizer.Add(scope_text, 0, wx.ALL, 14)
         scope_card.SetSizer(scope_sizer)
@@ -153,7 +134,7 @@ class ResultsPanel(wx.Panel):
             # Muted label (not value -- the number is what people scan for)
             # so the bold "Total federal tax" row stands out by contrast
             # rather than every row competing at the same visual weight.
-            label_ctrl.SetForegroundColour(wx.Colour(150, 150, 150))
+            theme.mute(label_ctrl)
         grid.Add(label_ctrl, 0, wx.ALIGN_LEFT | wx.ALIGN_CENTER_VERTICAL)
         grid.Add(value, 0, wx.ALIGN_RIGHT)
         return value

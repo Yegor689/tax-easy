@@ -12,6 +12,7 @@ from tax_easy.engine.models import (
     StockSale,
     TaxpayerInput,
 )
+from tax_easy.ui import theme
 
 EVT_INPUT_CHANGED = wx.NewEventType()
 EVT_INPUT_CHANGED_BINDER = wx.PyEventBinder(EVT_INPUT_CHANGED, 1)
@@ -144,32 +145,10 @@ def _money_row(parent, sizer: wx.Sizer, ctrl: wx.TextCtrl):
     """Wraps a money field with a '$' prefix, added to `sizer` as one unit."""
     row = wx.BoxSizer(wx.HORIZONTAL)
     dollar = wx.StaticText(parent, label="$")
-    dollar.SetForegroundColour(wx.Colour(140, 140, 140))
+    theme.mute(dollar)
     row.Add(dollar, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 3)
     row.Add(ctrl, 0)
     sizer.Add(row, 0)
-
-
-def _card_colours(window: wx.Window) -> tuple[wx.Colour, wx.Colour]:
-    """Card fill/border colours, adapted to light vs dark mode by nudging
-    away from the window's own background rather than using fixed values."""
-    base = window.GetBackgroundColour()
-    is_dark = base.GetLuminance() < 0.5
-    if is_dark:
-        fill = wx.Colour(
-            min(255, base.Red() + 14), min(255, base.Green() + 14), min(255, base.Blue() + 14)
-        )
-        border = wx.Colour(
-            min(255, base.Red() + 46), min(255, base.Green() + 46), min(255, base.Blue() + 46)
-        )
-    else:
-        fill = wx.Colour(
-            max(0, base.Red() - 6), max(0, base.Green() - 6), max(0, base.Blue() - 6)
-        )
-        border = wx.Colour(
-            max(0, base.Red() - 32), max(0, base.Green() - 32), max(0, base.Blue() - 32)
-        )
-    return fill, border
 
 
 class Card(wx.Panel):
@@ -182,9 +161,7 @@ class Card(wx.Panel):
 
     def __init__(self, parent, title: str):
         super().__init__(parent)
-        fill, border = _card_colours(parent)
-        self.SetBackgroundColour(fill)
-        self._border_colour = border
+        self.apply_theme()
         self.Bind(wx.EVT_PAINT, self._on_paint)
 
         outer = wx.BoxSizer(wx.VERTICAL)
@@ -211,6 +188,10 @@ class Card(wx.Panel):
         self.Layout()
         self.SetMinSize(self.GetSizer().CalcMin())
 
+    def apply_theme(self):
+        fill, self._border_colour = theme.card_colours(self.GetParent())
+        self.SetBackgroundColour(fill)
+
     def _on_paint(self, evt):
         dc = wx.PaintDC(self)
         dc.SetPen(wx.Pen(self._border_colour, 1))
@@ -230,9 +211,9 @@ class _RepeatingList(wx.Panel):
 
     def __init__(self, parent, add_label: str, on_change):
         super().__init__(parent)
-        self.SetBackgroundColour(parent.GetBackgroundColour())
         self._on_change = on_change
         self._rows: list[tuple] = []
+        self.apply_theme()
 
         self.sizer = wx.BoxSizer(wx.VERTICAL)
         self.rows_sizer = wx.BoxSizer(wx.VERTICAL)
@@ -242,6 +223,11 @@ class _RepeatingList(wx.Panel):
         add_btn.Bind(wx.EVT_BUTTON, lambda evt: self.add_row())
         self.sizer.Add(add_btn, 0, wx.TOP, 6)
         self.SetSizer(self.sizer)
+
+    def apply_theme(self):
+        self.SetBackgroundColour(self.GetParent().GetBackgroundColour())
+        for entry in self._rows:
+            entry[-1].SetBackgroundColour(self.GetBackgroundColour())
 
     def _build_row(self, row: wx.Panel, *args) -> tuple:
         """Build one row's widgets onto `row` and return the tuple to track
@@ -297,7 +283,7 @@ class RepeatingMoneyList(_RepeatingList):
         label_ctrl = wx.TextCtrl(row, value=label, size=(200, FIELD_HEIGHT))
         label_ctrl.SetHint(self._default_label)
         dollar = wx.StaticText(row, label="$")
-        dollar.SetForegroundColour(wx.Colour(140, 140, 140))
+        theme.mute(dollar)
         amount_ctrl = _money_ctrl(row, amount)
         remove_btn = wx.Button(row, label="Remove", size=(72, FIELD_HEIGHT))
 
@@ -338,7 +324,7 @@ class StockSaleList(_RepeatingList):
         label_ctrl = wx.TextCtrl(row, value=label, size=(160, FIELD_HEIGHT))
         label_ctrl.SetHint("Stock sale")
         dollar = wx.StaticText(row, label="$")
-        dollar.SetForegroundColour(wx.Colour(140, 140, 140))
+        theme.mute(dollar)
         gain_ctrl = _money_ctrl(row, gain, width=140)
         lt_check = wx.CheckBox(row, label="Long-term")
         lt_check.SetValue(long_term)
@@ -377,7 +363,7 @@ class InputPanel(scrolled.ScrolledPanel):
         # Inherit the real system/theme background instead of a transparent
         # placeholder -- Card reads this colour to compute its own fill and
         # border, so it needs to reflect what's actually on screen.
-        self.SetBackgroundColour(parent.GetBackgroundColour())
+        self.apply_theme()
 
         outer = wx.BoxSizer(wx.VERTICAL)
 
@@ -538,6 +524,9 @@ class InputPanel(scrolled.ScrolledPanel):
         # for the same fix applied when rows are added/removed afterward).
         self.FitInside()
 
+    def apply_theme(self):
+        self.SetBackgroundColour(theme.background(self.GetParent()))
+
     # Wrap width chosen to fit within the splitter's minimum pane size
     # (see MainFrame.SetMinimumPaneSize) minus the Card's own padding
     # (14px each side) and InputPanel's outer margin (10px each side):
@@ -554,7 +543,7 @@ class InputPanel(scrolled.ScrolledPanel):
 
     def _card_hint(self, parent: wx.Window, text: str) -> wx.Sizer:
         hint = wx.StaticText(parent, label=text)
-        hint.SetForegroundColour(wx.Colour(150, 150, 150))
+        theme.mute(hint)
         font = hint.GetFont()
         font.SetPointSize(font.GetPointSize() - 1)
         hint.SetFont(font)
@@ -578,13 +567,13 @@ class InputPanel(scrolled.ScrolledPanel):
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.Add(wx.StaticText(parent, label=label), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 10)
         dollar = wx.StaticText(parent, label="$")
-        dollar.SetForegroundColour(wx.Colour(140, 140, 140))
+        theme.mute(dollar)
         row.Add(dollar, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 3)
         row.Add(ctrl, 0)
         block.Add(row, 0)
 
         caption_text = wx.StaticText(parent, label=caption)
-        caption_text.SetForegroundColour(wx.Colour(150, 150, 150))
+        theme.mute(caption_text)
         caption_font = caption_text.GetFont()
         caption_font.SetPointSize(caption_font.GetPointSize() - 1)
         caption_text.SetFont(caption_font)

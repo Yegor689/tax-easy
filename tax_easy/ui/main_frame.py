@@ -10,6 +10,7 @@ from tax_easy.engine.calculator import compute
 from tax_easy.rules.provider import RulesUnavailable, available_years, get_rules
 from tax_easy.rules.schema import MFJ, SINGLE, TaxYearRules
 from tax_easy.storage import persistence
+from tax_easy.ui import theme
 from tax_easy.ui.explanation_view import ExplanationView
 from tax_easy.ui.input_panel import EVT_INPUT_CHANGED_BINDER, InputPanel
 from tax_easy.ui.results_panel import ResultsPanel
@@ -95,9 +96,16 @@ class MainFrame(wx.Frame):
         self.status_choice.Bind(wx.EVT_CHOICE, self._on_year_or_status_changed)
         self.input_panel.Bind(EVT_INPUT_CHANGED_BINDER, self._on_input_changed)
         self.Bind(wx.EVT_CLOSE, self._on_close)
+        self.Bind(wx.EVT_SYS_COLOUR_CHANGED, self._on_system_colours_changed)
 
         self.Centre()
         wx.CallAfter(self._load_current_year)
+
+    def _on_system_colours_changed(self, evt):
+        # Skip() first lets the native controls update; the cards follow once
+        # the new system colours are in place.
+        evt.Skip()
+        wx.CallAfter(theme.apply_to, self)
 
     def _filing_status(self) -> str:
         return SINGLE if self.status_choice.GetSelection() == 0 else MFJ
